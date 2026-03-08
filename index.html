@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Device Loan System</title>
+
+<style>
+body{
+font-family: Arial;
+margin:40px;
+}
+
+table{
+border-collapse: collapse;
+width:70%;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:10px;
+text-align:center;
+}
+
+th{
+background:#4CAF50;
+color:white;
+}
+
+button{
+padding:6px 10px;
+background:#2196F3;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+button:hover{
+background:#0b7dda;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>Device Loan System</h1>
+
+<button onclick="loadDevices()">Load Devices</button>
+
+<br><br>
+
+<table id="deviceTable">
+<thead>
+<tr>
+<th>Model</th>
+<th>Category</th>
+<th>Total</th>
+<th>Available</th>
+<th>Reserve</th>
+</tr>
+</thead>
+
+<tbody>
+
+</tbody>
+
+</table>
+
+<script>
+
+async function loadDevices(){
+
+const url = "https://device-loan-adnan-001.azurewebsites.net/api/devices"
+
+const response = await fetch(url)
+
+const devices = await response.json()
+
+const table = document.querySelector("#deviceTable tbody")
+
+table.innerHTML=""
+
+devices.forEach(device =>{
+
+const row = document.createElement("tr")
+
+row.innerHTML = `
+<td>${device.model}</td>
+<td>${device.category}</td>
+<td>${device.total}</td>
+<td>${device.available}</td>
+<td>
+<button onclick="reserveDevice('${device.id}')">
+Reserve
+</button>
+</td>
+`
+
+table.appendChild(row)
+
+})
+
+}
+
+
+async function reserveDevice(deviceId){
+
+const url="https://device-loan-adnan-001.azurewebsites.net/api/reserve"
+
+await fetch(url,{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+deviceId:deviceId,
+user:"Student"
+})
+})
+
+alert("Device Reserved!")
+
+loadDevices()
+
+}
+
+</script>
+
+</body>
+</html>
